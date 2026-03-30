@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "setupComplete": true,
+  "preferences": {},
+  "personalization": {},
+  "modelProviders": [
+    {
+      "id": "972c2cf2-1ad7-4185-a311-51ea3870a622",
+      "name": "Transformers",
+      "type": "transformers",
+      "chatModels": [],
+      "embeddingModels": [],
+      "config": {},
+      "hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "d1480900-1d5f-4dff-bd84-276cb73860a8",
+      "name": "ollama",
+      "type": "ollama",
+      "config": {
+        "name": "ollama",
+        "baseURL": "http://host.docker.internal:11434"
+      },
+      "chatModels": [
+        {
+          "key": "glm-4.7-flash:latest",
+          "name": "GLM-4.7-Flash"
+        }
+      ],
+      "embeddingModels": [
+        {
+          "key": "embeddinggemma:latest",
+          "name": "Embedding Gemma"
+        }
+      ],
+      "hash": "d0cbe7f5ae6a9270120e31e589de2fd33fda94d1a337c249aa34531c403fa7ff"
+    }
+  ],
+  "search": {
+    "searxngURL": "http://searxng:8080"
+  }
+}

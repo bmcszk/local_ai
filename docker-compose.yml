@@ -1,0 +1,67 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "3003:8080"
+    volumes:
+      - ./open-webui-data:/app/backend/data
+    environment:
+      - WEBUI_URL=http://localhost:3003
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - ENABLE_RAG_WEB_SEARCH=true
+      - RAG_WEB_SEARCH_ENGINE=searxng
+      - RAG_WEB_SEARCH_RESULT_COUNT=5
+      - RAG_WEB_SEARCH_CONCURRENT_REQUESTS=10
+      - SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>
+      - BYPASS_MODEL_ACCESS_CONTROL=true
+    networks:
+      - localstack
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  vane:
+    image: itzcrazykns1337/vane:latest
+    container_name: vane
+    restart: unless-stopped
+    ports:
+      - "3004:3000"
+    volumes:
+      - ./vane-data:/home/vane/data
+    environment:
+      - SEARXNG_API_URL=http://searxng:8080
+    networks:
+      - localstack
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - searxng
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports:
+      - "3005:8080"
+    volumes:
+      - ./searxng/config:/etc/searxng:rw
+      - ./searxng/data:/var/cache/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:3005/
+    networks:
+      - localstack
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - DAC_OVERRIDE
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+networks:
+  localstack:
+    driver: bridge
